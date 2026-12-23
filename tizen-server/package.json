@@ -1,9 +1,12 @@
 {
   "name": "xupertv-tizen-companion-server",
-  "version": "3.1.174-tizen.1",
-  "description": "Servidor auxiliar LAN en Windows para XuperTV Samsung Tizen (UN50MU6103 / Tizen 3.0+)",
+  "version": "3.1.174-tizen.2",
+  "description": "Backend híbrido (Vercel Serverless + Servidor LAN Windows) para XuperTV Samsung Tizen (UN50MU6103 / Tizen 3.0)",
   "main": "server.js",
   "private": true,
+  "engines": {
+    "node": ">=18.x"
+  },
   "scripts": {
     "start": "node server.js"
   }

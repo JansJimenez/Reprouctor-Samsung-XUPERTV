@@ -158,9 +158,20 @@
     platformBack: exitSamsungApp,
   };
 
-  /* Modal de configuración del servidor LAN (tecla ROJA: 403 / ColorF0Red) */
+  /* Modal selector de servidor (Vercel / LAN / Personalizado — tecla ROJA: 403 / ColorF0Red) */
   var serverModalOpen = false;
   var modalFocusIdx = 0;
+  var selectedMode = "vercel";
+
+  function getServerCfg() {
+    return window.XUPERTV_TIZEN_SERVERS || {
+      vercel: "https://tizen-server.vercel.app",
+      lan: "http://192.168.1.40:8910",
+      custom: "",
+      mode: "vercel",
+      active: "https://tizen-server.vercel.app",
+    };
+  }
 
   function getModalItems() {
     var box = document.getElementById("dialog-tizen-server");
@@ -189,6 +200,31 @@
     el.className = "dts-status" + (kind ? " is-" + kind : "");
   }
 
+  function updatePresetButtons(mode) {
+    selectedMode = mode || "vercel";
+    var btns = document.querySelectorAll("#dialog-tizen-server .dts-preset");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-selected", btns[i].getAttribute("data-mode") === selectedMode);
+    }
+  }
+
+  function applyPreset(mode) {
+    var cfg = getServerCfg();
+    var input = document.getElementById("dts-input");
+    updatePresetButtons(mode);
+    if (!input) return;
+    if (mode === "vercel") {
+      input.value = cfg.vercel;
+      setModalStatus("Modo Vercel (Nube): sin depender de tu laptop.", "");
+    } else if (mode === "lan") {
+      input.value = cfg.lan || "http://192.168.1.40:8910";
+      setModalStatus("Modo LAN: incluye proxy completo y FFmpeg Relay en tu PC.", "");
+    } else {
+      input.value = cfg.custom || input.value || "";
+      setModalStatus("Modo Personalizado: ingresa la URL de tu servidor.", "");
+    }
+  }
+
   function normalizeServerUrl(raw) {
     var s = String(raw || "").trim().replace(/\/+$/, "");
     if (!s) return "";
@@ -198,10 +234,10 @@
 
   function testServerConnection(url, cb) {
     var target = normalizeServerUrl(url);
-    if (!target) return cb(new Error("Ingresa una dirección como http://192.168.1.40:8910"));
+    if (!target) return cb(new Error("Ingresa una dirección válida (ej. https://tizen-server.vercel.app)"));
     setModalStatus("Probando conexión con " + target + "...", "");
     var xhr = new XMLHttpRequest();
-    xhr.timeout = 5000;
+    xhr.timeout = 7000;
     xhr.open("GET", target + "/health", true);
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
@@ -209,17 +245,18 @@
         try {
           var data = JSON.parse(xhr.responseText);
           if (data && data.ok) {
-            var ff = data.relayAvailable ? "FFmpeg OK" : "Sin FFmpeg";
-            setModalStatus("Conectado (" + data.version + " · " + ff + ")", "ok");
+            var modeTag = data.mode === "vercel-serverless" ? "Vercel Serverless" : "Servidor LAN";
+            var ff = data.relayAvailable ? "FFmpeg OK" : "Sin FFmpeg local";
+            setModalStatus("Conectado · " + modeTag + " (" + data.version + " · " + ff + ")", "ok");
             return cb(null, data);
           }
         } catch (e) {}
       }
-      setModalStatus("No se pudo conectar (HTTP " + xhr.status + "). Verifica el servidor y el Firewall.", "err");
+      setModalStatus("No se pudo conectar (HTTP " + xhr.status + "). Revisa la URL o prueba otro modo.", "err");
       cb(new Error("HTTP " + xhr.status));
     };
     xhr.onerror = function () {
-      setModalStatus("Sin respuesta de " + target + ". ¿Está abierto INICIAR-SERVIDOR-TIZEN.bat?", "err");
+      setModalStatus("Sin respuesta de " + target + ". Verifica Internet o el servidor LAN.", "err");
       cb(new Error("network error"));
     };
     xhr.ontimeout = function () {
@@ -238,9 +275,11 @@
     var overlay = document.getElementById("dialog-tizen-server");
     var input = document.getElementById("dts-input");
     if (!overlay || !input) return;
+    var cfg = getServerCfg();
     serverModalOpen = true;
-    input.value = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || window.XUPERTV_TIZEN_DEFAULT_SERVER || "";
-    setModalStatus("Servidor actual: " + input.value, "");
+    updatePresetButtons(cfg.mode || "vercel");
+    input.value = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || cfg.vercel;
+    setModalStatus("Servidor activo (" + selectedMode + "): " + input.value, "");
     overlay.classList.add("is-open");
     focusModalItem(0);
   }
@@ -261,7 +300,20 @@
       setModalStatus("URL inválida", "err");
       return;
     }
+    var cfg = getServerCfg();
+    var modeToSave = selectedMode;
+    if (url === cfg.vercel) modeToSave = "vercel";
+    else if (modeToSave === "lan") {
+      cfg.lan = url;
+      try { localStorage.setItem("xuper_tizen_lan_url", url); } catch (e) {}
+    } else if (modeToSave === "custom") {
+      cfg.custom = url;
+      try { localStorage.setItem("xuper_tizen_custom_url", url); } catch (e) {}
+    }
+    cfg.mode = modeToSave;
+    cfg.active = url;
     try {
+      localStorage.setItem("xuper_tizen_server_mode_v2", modeToSave);
       localStorage.setItem("xuper_tizen_server_url", url);
     } catch (e) {}
     if (window.XUPERTV_API) window.XUPERTV_API.devServiceUrl = url;
@@ -280,6 +332,12 @@
     var btnSave = document.getElementById("dts-btn-save");
     var btnClose = document.getElementById("dts-btn-close");
     var input = document.getElementById("dts-input");
+    var pVercel = document.getElementById("dts-preset-vercel");
+    var pLan = document.getElementById("dts-preset-lan");
+    var pCustom = document.getElementById("dts-preset-custom");
+    if (pVercel) pVercel.onclick = function () { applyPreset("vercel"); };
+    if (pLan) pLan.onclick = function () { applyPreset("lan"); };
+    if (pCustom) pCustom.onclick = function () { applyPreset("custom"); };
     if (btnTest) btnTest.onclick = function () { testServerConnection(input && input.value, function () {}); };
     if (btnSave) btnSave.onclick = saveServerUrl;
     if (btnClose) btnClose.onclick = closeServerModal;
@@ -304,13 +362,15 @@
         if (code === 38) {
           ev.preventDefault();
           ev.stopPropagation();
-          focusModalItem(0);
+          if (modalFocusIdx >= 4) focusModalItem(3);
+          else if (modalFocusIdx === 3) focusModalItem(0);
           return;
         }
         if (code === 40) {
           ev.preventDefault();
           ev.stopPropagation();
-          focusModalItem(modalFocusIdx === 0 ? 1 : modalFocusIdx);
+          if (modalFocusIdx <= 2) focusModalItem(3);
+          else if (modalFocusIdx === 3) focusModalItem(4);
           return;
         }
         if (!inInput && (code === 37 || code === 39)) {

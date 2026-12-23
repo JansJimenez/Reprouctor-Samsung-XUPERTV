@@ -449,13 +449,18 @@ if (!Array.prototype.findIndex) {
     </div>
   </div>
 
-  <!-- Modal Samsung Tizen: Configuración del Servidor Auxiliar LAN (Tecla ROJA) -->
+  <!-- Modal Samsung Tizen: Selector de Servidor (Vercel / LAN / Personalizado — Tecla ROJA) -->
   <div class="dialog-tizen-server-overlay" id="dialog-tizen-server" role="dialog" aria-modal="true" aria-labelledby="dts-title">
     <div class="dts-box">
-      <div class="dts-badge">SERVIDOR AUXILIAR LAN</div>
-      <div class="dts-title" id="dts-title">Conexión con tu PC Windows</div>
-      <div class="dts-desc">Introduce la dirección IP local que muestra INICIAR-SERVIDOR-TIZEN.bat en tu PC (ejemplo: http://192.168.1.40:8910).</div>
-      <input type="url" id="dts-input" class="dts-input dts-focusable" placeholder="http://192.168.1.40:8910" autocomplete="off" spellcheck="false" />
+      <div class="dts-badge">SERVIDOR BACKEND SAMSUNG TIZEN</div>
+      <div class="dts-title" id="dts-title">Seleccionar servidor (Vercel / LAN / Personalizado)</div>
+      <div class="dts-desc">Elige entre el servidor remoto en Vercel, tu servidor LAN de Windows o una dirección personalizada sin reinstalar la app.</div>
+      <div class="dts-presets">
+        <button type="button" id="dts-preset-vercel" class="dts-preset dts-focusable" data-mode="vercel">Vercel (Nube)</button>
+        <button type="button" id="dts-preset-lan" class="dts-preset dts-focusable" data-mode="lan">LAN (Laptop)</button>
+        <button type="button" id="dts-preset-custom" class="dts-preset dts-focusable" data-mode="custom">Personalizado</button>
+      </div>
+      <input type="url" id="dts-input" class="dts-input dts-focusable" placeholder="https://tizen-server.vercel.app" autocomplete="off" spellcheck="false" />
       <div class="dts-status" id="dts-status"></div>
       <div class="dts-actions">
         <button type="button" id="dts-btn-test" class="dts-btn dts-focusable">Probar</button>

@@ -924,8 +924,8 @@ zdJGJKdrPw==</DigestValue>
 </Reference>
 <Reference URI="config%2Fapi.js">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
-<DigestValue>I6WPt2KIXsVuUOrgmXp1jdRq3RbpMeS+yZNgcU2bO3VWsRLqjy3xVtvw6U92LALuJJH/MENsBDfc
-8nn53HcoOg==</DigestValue>
+<DigestValue>SZvGFcUUxe2wKSr3NUiB7MlFNSfr0TwIMPWFF8Oy7LOvhJa7+gOuqKL3pbo7Gmd5YskU65VB1kvE
+cSjjAUHmjw==</DigestValue>
 </Reference>
 <Reference URI="css%2Fclean.css">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
@@ -939,8 +939,8 @@ njxLqsLA/w==</DigestValue>
 </Reference>
 <Reference URI="css%2Ftizen.css">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
-<DigestValue>sdRBuuhwcOw0OH40Frk+89S2kdcgUgBpA/5ihyxvHOUGcyQSkwrWEQX7gkww8RutYA4cwGsX0MG7
-gM0yL1Rdbg==</DigestValue>
+<DigestValue>YxN8eXe8511QA7+U6ylAK1vGJifNIYfFsfiuPMNP6JOaQdHc+niM+bLdowuYLgVhmHIwkPpcc3jr
+RUafU80+2Q==</DigestValue>
 </Reference>
 <Reference URI="css%2Fui-refresh.css">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
@@ -1004,13 +1004,13 @@ OcHf422hlQ==</DigestValue>
 </Reference>
 <Reference URI="index.html">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
-<DigestValue>LleSDm2hx+fFFWeEJUK+bPpzh7H6CraoiAesSXuT9+4l/+ihuYWc3dYQj3a+aAtx1bfKrU6Dex+c
-vVwDyYkpaQ==</DigestValue>
+<DigestValue>9l/zkeL2w4/Bef/6DWSZv9XLwFeiXeFNGRPnIRyPisLQSnkLCYr8Zof3pAXLh4crDB+uOxdaxzht
+uvgcvynuXQ==</DigestValue>
 </Reference>
 <Reference URI="js%2Fapp.js">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
-<DigestValue>6IrR46NpCBwhP/x9HkMSb4+seIDMbAOAZTmTsMAlfG2Gsa2ZgtX8HGyw8qpurQb9b0SqLWxnyDtv
-OrK/lpPYtg==</DigestValue>
+<DigestValue>4VOm4fhhUMRkZrXv5+Lf50ZS2buMxVmmJbaA92qPAcPDM8zZyeAvrt9FfIUqbZQl/AlzDXDaWmXL
+uI6zqB/s3A==</DigestValue>
 </Reference>
 <Reference URI="js%2Favplay-adapter.js">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
@@ -1024,8 +1024,8 @@ xi3/ADltPg==</DigestValue>
 </Reference>
 <Reference URI="js%2Ftizen-compat.js">
 <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
-<DigestValue>M3b4zIy9EzN4FgUUC46EqOruYhiH4cnH8saFhu9yCa+xsW0kiUrrxV0yQskKQCGscwDzlK9XV6l9
-ylzSg9RzZQ==</DigestValue>
+<DigestValue>+FWK/RYh4JOtnam0c/2DrVOrrsw1ibxtjFoAGDpz2TAi5Wo7k/8DMltKCCBVxjvavocpa+IW8ejP
+XJQptlXY6w==</DigestValue>
 </Reference>
 <Reference URI="#prop">
 <Transforms>
@@ -1037,11 +1037,11 @@ QY10fG1EWQ==</DigestValue>
 </Reference>
 </SignedInfo>
 <SignatureValue>
-zL/Yg6dCpYZ/5ZALy1HjNZva+gUlAa3JjiAHWg542wWASWV6z2g6bulIA0SA8wG0M2ilvKJxBV9/
-Twwp72X1ABu9orDPH0c5184xcKbjge+U3IgemzP8BGmZECMgHtrzM7p/rxY18b8SpqUExRtB9++1
-lTgYYAvC03xuYPPeIB1k84V4mUMMi3dV6Fvi0GKTK3n9cMVlLK9aCrlNNd9xdAS3xFiK6AgGS+Ae
-2JeXiZPNiPizJ62J8QnQH3nI8Ja+ratl3D20xo2CUfuSxx5caNQKRYPaK7/pKMSANp6xCQ5VaeLd
-CAb6UROuvl8AemcDraC7LhvyORPtzWgfLke+8Q==
+e7rEiAWwuH3CCBlK1FI6eFmsxKD9EIQSbpNlXqlQtPRYDojn2zMvX4v+MSyucOiZoi9GP5mCYnFq
+lCgBnonSaYdW/efaI+wP14oKsNXnvzzD5rCXf3ggDUsnqEoFLmbq0Ra8pc7bsesEa8i0ZPwgAZll
+gVVA/M5Ot7A4g26Cg+dEgVFR/cvncwhI0XEDNRtAoDr/t5JSz/Kpu4NagQUbaEYhK/+Irnxj42WH
+UALFvg6tjgG1YA3BFBjVPRqLKaFAAAoAnDAuCqaVUpeq8aU3QSDuoRf7xso+Hkm9uKLKMdwNopA/
+FmKfhqw8WPdkFlIxojgQuI5LhYyuTBLHqBX3Hg==
 </SignatureValue>
 <KeyInfo>
 <X509Data>
