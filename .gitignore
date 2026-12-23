@@ -1,24 +1,34 @@
-# Build artifacts
+# Dependencies
+node_modules/
+
+# Build artifacts (LG webOS)
 dist/
 scratch/*
 !scratch/verify_agents_rule.js
 shots/
 
-# Packaged installers and compiled helpers
+# Packaged webOS installers and compiled helpers
 *.ipk
 *.class
+
+# Tizen Studio temporary build files (keep dist-tizen/*.wgt)
+tizen/.manifest.tmp
+tizen/.delta.lst
+*.tmp
+*.pid
+*.bak
 
 # Local media fixtures used while diagnosing HEVC/TS playback
 *.ts
 *.mp4
 
-# Extracted APK analysis (293 MB, reproducible from the documented APK hash)
+# Extracted APK analysis
 analysis/
 
 # Platform binary restored by tools/setup-ffmpeg.ps1
 webos/services/com.webosflux.xuptertv.fidelity.service/ffmpeg
 
-# Private configuration, credentials and device-only diagnostics
+# Private configuration, credentials, certificates and sessions
 .env
 .env.*
 !.env.example
@@ -26,14 +36,21 @@ webos/services/com.webosflux.xuptertv.fidelity.service/ffmpeg
 *.key
 *.p12
 *.pfx
+*.crt
+*.csr
+profiles.xml
 *.etl
+*.log
 webos/fidelity/config/api.local.js
 webos/fidelity/config/api.production.js
 webos/fidelity/data/portal.local.js
+tizen/config/api.local.js
 webos/services/com.webosflux.xuptertv.fidelity.service/*.log
 webos/services/com.webosflux.xuptertv.fidelity.service/.cache/
+tizen-server/*.log
+tizen-server/.cache/
 
-# Instalador: recuerda la ultima IP/usuario del televisor
+# Installer remembered IP/user
 tools/instalar-config.json
 
 # OS / editor noise
@@ -43,7 +60,10 @@ desktop.ini
 *.swp
 __pycache__/
 *.pyc
+.vscode/
+.idea/
 
+# Local agent directories
 .agents/
 .antigravity/
 .claude/

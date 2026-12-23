@@ -1,0 +1,9 @@
+{
+  "host": "0.0.0.0",
+  "port": 8910,
+  "relayPort": 8787,
+  "ffmpegPath": "",
+  "lanOnly": true,
+  "requestTimeoutMs": 30000,
+  "logRequests": false
+}

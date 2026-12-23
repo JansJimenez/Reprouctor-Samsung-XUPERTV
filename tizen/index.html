@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>XuperTV Samsung Tizen</title>
+<link rel="stylesheet" href="css/style.css?v=3.1.174">
+<link rel="stylesheet" href="css/ui-refresh.css?v=3.1.174">
+<link rel="stylesheet" href="css/clean.css?v=3.1.174">
+<link rel="stylesheet" href="css/tizen.css?v=3.1.174">
+<!-- Polyfills ES5 para Chromium 47 (Samsung Tizen 3.0 / UN50MU6103) -->
+<script>
+if (typeof Symbol === 'undefined') {
+  window.Symbol = Symbol = function (desc) { return '__sym_' + (desc || '') + '_' + Math.random(); };
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+  Symbol.iterator = window.Symbol.iterator = '__iterator__';
+  Symbol.toStringTag = window.Symbol.toStringTag = '__toStringTag__';
+} else if (!window.Symbol.toPrimitive) {
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+}
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (search, start) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    if (len === 0) { return false; }
+    var n = start | 0, k = Math.max(n >= 0 ? n : len - Math.abs(n), 0);
+    while (k < len) {
+      if (search === o[k] || (search !== search && o[k] !== o[k])) { return true; }
+      k++;
+    }
+    return false;
+  };
+}
+if (!String.prototype.includes) {
+  String.prototype.includes = function (search, start) {
+    if (typeof start !== "number") { start = 0; }
+    if (start + search.length > this.length) { return false; }
+    return this.indexOf(search, start) !== -1;
+  };
+}
+if (!String.prototype.startsWith) {
+  String.prototype.startsWith = function (search, pos) {
+    pos = !pos || pos < 0 ? 0 : +pos;
+    return this.substring(pos, pos + search.length) === search;
+  };
+}
+if (!String.prototype.endsWith) {
+  String.prototype.endsWith = function (search, len) {
+    if (len === undefined || len > this.length) { len = this.length; }
+    return this.substring(len - search.length, len) === search;
+  };
+}
+if (typeof Object.assign !== "function") {
+  Object.assign = function (target) {
+    if (target == null) { throw new TypeError("Cannot convert undefined or null to object"); }
+    var to = Object(target);
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (src != null) {
+        for (var k in src) {
+          if (Object.prototype.hasOwnProperty.call(src, k)) { to[k] = src[k]; }
+        }
+      }
+    }
+    return to;
+  };
+}
+if (!Math.trunc) {
+  Math.trunc = function (v) { v = +v; return (v - v % 1) || (!isFinite(v) || v === 0 ? v : v < 0 ? -0 : 0); };
+}
+if (!Array.prototype.find) {
+  Array.prototype.find = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      var val = o[i];
+      if (pred.call(thisArg, val, i, o)) { return val; }
+    }
+    return undefined;
+  };
+}
+if (!Array.prototype.findIndex) {
+  Array.prototype.findIndex = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      if (pred.call(thisArg, o[i], i, o)) { return i; }
+    }
+    return -1;
+  };
+}
+</script>
+</head>
+<body>
+<!-- Objeto nativo AVPlay de Samsung Tizen (visible detrás de la UI al reproducir) -->
+<object id="av-player" type="application/avplayer"></object>
+
+<div id="app">
+
+  <!-- ============================================================
+       WELCOME
+       ============================================================ -->
+  <section id="screen-welcome" class="screen is-active">
+    <div class="welcome-logo"><img src="images/logo-mark.png" alt="XuperTV Samsung Tizen"></div>
+    <div class="welcome-name">XuperTV Samsung</div>
+    <div class="welcome-version">v3.1.174</div>
+    <div class="welcome-loading"><img id="welcome-loading-img" alt="" src="assets/original/welcome/img_welcome_loading1.png"></div>
+    <div class="welcome-free">Samsung Tizen (UN50MU6103) · Tecla ROJA en Inicio para configurar servidor LAN</div>
+  </section>
+
+  <!-- ============================================================
+       HOME
+       ============================================================ -->
+  <section id="screen-home" class="screen">
+    <div id="home-pages" class="home-pages"></div>
+    <div id="catalog-feedback" class="catalog-feedback" role="status" aria-live="polite" aria-busy="false" style="display:none">
+      <div class="catalog-feedback-mark" aria-hidden="true"></div>
+      <div class="catalog-feedback-copy">
+        <div id="catalog-feedback-title" class="catalog-feedback-title"></div>
+        <div id="catalog-feedback-detail" class="catalog-feedback-detail"></div>
+      </div>
+      <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catálogo" style="display:none">Reintentar</button>
+    </div>
+    <div class="home-sidebar-bg"></div>
+    <div id="home-tabs" class="home-tabs"></div>
+    <div class="home-port-credit">Port Samsung Tizen <span>LAN</span></div>
+    <div id="home-notify" class="home-notify"></div>
+  </section>
+
+  <!-- ============================================================
+       VOD DETAILS
+       ============================================================ -->
+  <section id="screen-detail" class="screen">
+    <div class="detail-left" id="detail-left"></div>
+    <div class="detail-player" id="detail-player"></div>
+    <div class="detail-buttons" id="detail-buttons"></div>
+    <div class="detail-bottom" id="detail-bottom"></div>
+  </section>
+
+  <!-- ============================================================
+       SEARCH
+       ============================================================ -->
+  <section id="screen-search" class="screen">
+    <div class="search-keyboard" id="search-keyboard"></div>
+    <div class="search-hot" id="search-hot">
+      <div class="search-hot-title">Búsqueda popular</div>
+      <div class="search-hot-refresh">Actualizar</div>
+      <div class="search-hot-total">Total: <span>10</span></div>
+      <div class="search-grid" id="search-hot-grid"></div>
+    </div>
+    <div class="search-results" id="search-results">
+      <div class="search-nav" id="search-nav"></div>
+      <div class="search-suggestions" id="search-suggestions"></div>
+      <div class="search-grid" id="search-result-grid"></div>
+      <div class="search-empty" id="search-empty">
+        <div class="search-empty-title">No hay resultados</div>
+        <div class="search-empty-hint h1">1. Intente nuevamente usando el nombre de la película, serie, director o actor para obtener un resultado más preciso.</div>
+        <div class="search-empty-hint h2">2. Para buscar canales en vivo, vaya a canales en vivo en modo de pantalla completa</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN COMPLETA DE UN RIEL
+       ============================================================ -->
+  <section id="screen-section" class="screen"></section>
+
+  <!-- ============================================================
+       SETTINGS
+       ============================================================ -->
+  <section id="screen-settings" class="screen">
+    <div class="settings-menu" id="settings-menu"></div>
+    <div class="settings-right" id="settings-right"></div>
+  </section>
+
+  <!-- ============================================================
+       FULLSCREEN PLAYER
+       ============================================================ -->
+  <section id="screen-player" class="screen">
+    <div class="player-stage" id="player-stage">
+      <div class="player-frame"></div>
+      <video id="player-video" class="player-video" preload="auto" playsinline webkit-playsinline></video>
+      <div class="next-episode-loading" id="next-episode-loading">
+        <div class="next-episode-loading-text">El siguiente capítulo se está<br>cargando...</div>
+      </div>
+      <div class="player-status" id="player-status"></div>
+      <div class="player-mode-hint" id="player-mode-hint"></div>
+      <div class="player-osd-icon" id="player-osd-icon"></div>
+    </div>
+    <div class="player-channels" id="player-channels"></div>
+    <div class="player-infobar" id="player-infobar"></div>
+    <div class="player-vod-infobar" id="player-vod-infobar">
+      <img class="vod-infobar-poster" id="vod-infobar-poster" alt="" src="assets/original/common/bg_placehoder_vertical.png">
+      <div class="vod-infobar-content">
+        <div class="vod-heading">
+          <div class="vod-infobar-title" id="vod-infobar-title"></div>
+          <div class="vod-mode-badge" id="vod-mode-badge"></div>
+        </div>
+        <div class="vod-infobar-sub" id="vod-infobar-sub"></div>
+        <div class="vod-seekbar-row">
+          <span class="vod-time-current" id="vod-time-current">0:00</span>
+          <div class="vod-seekbar" id="vod-seekbar">
+            <div class="vod-seek-buffered" id="vod-seek-buffered"></div>
+            <div class="vod-seek-progress" id="vod-seek-progress"></div>
+            <div class="vod-seek-thumb" id="vod-seek-thumb"></div>
+            <div class="vod-seek-bubble" id="vod-seek-bubble"></div>
+          </div>
+          <span class="vod-time-total" id="vod-time-total">--:--</span>
+        </div>
+        <div class="vod-infobar-tips vod-tips-seek">
+          <div class="vod-tip"><span class="vod-key"><i class="vod-left"></i><i class="vod-right"></i></span><span>Mover</span></div>
+          <div class="vod-tip"><span class="vod-key">OK</span><span>Ir a este minuto</span></div>
+          <div class="vod-tip"><span class="vod-key"><i class="vod-up"></i></span><span>Cancelar</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="player-next" id="player-next">
+      <div class="player-next-body">
+        <div class="player-next-count" id="player-next-count"></div>
+        <div class="player-next-actions">
+          <div class="player-next-btn is-main" id="player-next-play"><span class="vod-key">OK</span>Ver ahora</div>
+          <div class="player-next-btn" id="player-next-cancel"><span class="vod-key">BACK</span>Cancelar</div>
+        </div>
+      </div>
+    </div>
+    <div class="player-subtitles" id="player-subtitles"></div>
+
+    <div class="player-episodes" id="player-episodes">
+      <div class="pe-art" id="pe-art"></div>
+      <div class="pe-head">
+        <div class="pe-title" id="pe-title"></div>
+        <div class="pe-sub" id="pe-sub"></div>
+      </div>
+      <div class="pe-body">
+        <div class="pe-seasons-col" id="pe-seasons-col">
+          <div class="pe-col-label">Temporadas</div>
+          <div class="pe-seasons scrollable" id="pe-seasons"></div>
+        </div>
+        <div class="pe-episodes-col">
+          <div class="pe-col-label" id="pe-season-label">Episodios</div>
+          <div class="pe-seasons pe-ranges scrollable" id="pe-ranges"></div>
+          <div class="pe-episodes scrollable" id="pe-episodes"></div>
+        </div>
+      </div>
+      <div class="pe-hint">
+        <span class="pe-key">OK</span><span class="pe-hint-text">Reproducir</span>
+        <span class="pe-key">← →</span><span class="pe-hint-text">Saltar 10</span>
+        <span class="pe-key">BACK</span><span class="pe-hint-text">Volver</span>
+      </div>
+    </div>
+
+    <div class="player-playsetting-view" id="player-playsetting-view">
+      <button class="psv-btn focusable" id="psv-btn-episodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="14" height="11" rx="1.5"/><path d="M7 5h12.5a1.5 1.5 0 0 1 1.5 1.5V16"/></svg><span>Episodios</span></button>
+      <button class="psv-btn focusable" id="psv-btn-config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6.5 12h4M13.5 12h4M6.5 15.5h7M16.5 15.5h1"/></svg><span>Audio y subtítulos</span></button>
+      <button class="psv-btn focusable" id="psv-btn-screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><span id="psv-screen-label">Pantalla: Original</span></button>
+      <button class="psv-btn focusable" id="psv-btn-mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/></svg><span id="psv-mode-label">Modo Fluido: No</span></button>
+      <button class="psv-btn focusable" id="psv-btn-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l11 7-11 7zM19.5 5v14"/></svg><span>Siguiente episodio</span></button>
+    </div>
+  </section>
+
+  <!-- Categorías de TV -->
+  <div class="player-categories" id="player-categories">
+    <div class="pcat-head">
+      <div class="pcat-title">Categorías de TV</div>
+      <div class="pcat-sub" id="pcat-sub"></div>
+      <div class="pcat-close focusable" id="pcat-close">‹ Volver</div>
+    </div>
+    <div class="pcat-grid scrollable" id="pcat-grid"></div>
+  </div>
+
+  <!-- Modal: Audio y subtítulos -->
+  <div class="dialog-playsettings-overlay" id="dialog-playsettings">
+    <div class="dialog-playsettings-box">
+      <div class="dps-header">Audio y subtítulos</div>
+      <div class="dps-body scrollable">
+        <div class="dps-row" id="dps-row-audio">
+          <div class="dps-label">Audio</div>
+          <div class="dps-options scrollable" id="dps-audio-options"></div>
+        </div>
+        <div class="dps-row" id="dps-row-quality">
+          <div class="dps-label">Calidad</div>
+          <div class="dps-options" id="dps-quality-options"></div>
+        </div>
+        <div class="dps-row" id="dps-row-switch">
+          <div class="dps-label">Subtítulo</div>
+          <div class="dps-switch focusable" id="dps-sub-switch">
+            <span class="dps-switch-dot"></span>
+            <span class="dps-switch-text">OFF</span>
+          </div>
+        </div>
+        <div class="dps-row dps-sub-subrow" id="dps-row-lang">
+          <div class="dps-label">Idioma</div>
+          <div class="dps-options scrollable" id="dps-lang-options"></div>
+        </div>
+        <div class="dps-row dps-sub-subrow" id="dps-row-size">
+          <div class="dps-label">Tamaño</div>
+          <div class="dps-options" id="dps-size-options">
+            <button class="dps-btn focusable is-selected" data-size="normal">Normal</button>
+            <button class="dps-btn focusable" data-size="big">Grande</button>
+            <button class="dps-btn focusable" data-size="huge">Muy grande</button>
+            <button class="dps-btn focusable" data-size="small">Pequeño</button>
+          </div>
+        </div>
+        <div class="dps-row dps-sub-subrow" id="dps-row-style">
+          <div class="dps-label">Color</div>
+          <div class="dps-options" id="dps-style-options">
+            <button class="dps-btn focusable is-selected" data-style="white"><span class="dps-color-preview white">Aa</span></button>
+            <button class="dps-btn focusable" data-style="yellow"><span class="dps-color-preview yellow">Aa</span></button>
+            <button class="dps-btn focusable" data-style="cyan"><span class="dps-color-preview cyan">Aa</span></button>
+            <button class="dps-btn focusable" data-style="lime"><span class="dps-color-preview lime">Aa</span></button>
+          </div>
+        </div>
+        <div class="dps-row dps-sub-subrow" id="dps-row-bg">
+          <div class="dps-label">Fondo</div>
+          <div class="dps-options" id="dps-bg-options">
+            <button class="dps-btn focusable is-selected" data-bg="outline">Contorno</button>
+            <button class="dps-btn focusable" data-bg="none">Sin fondo</button>
+            <button class="dps-btn focusable" data-bg="box">Caja negra</button>
+          </div>
+        </div>
+      </div>
+      <div class="dps-footer">
+        <button class="dps-exit-btn focusable" id="dps-btn-exit">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Actualización -->
+  <div class="dialog-update-overlay" id="dialog-update">
+    <div class="dialog-update-box">
+      <div class="du-header">
+        <div class="du-badge">ACTUALIZACIÓN</div>
+        <div class="du-title" id="du-title">Información de versión</div>
+        <div class="du-subtitle" id="du-version-subtitle">Versión 3.1.174</div>
+      </div>
+      <div class="du-body">
+        <div class="du-section-title">Novedades y mejoras:</div>
+        <div class="du-changelog scrollable" id="du-changelog"></div>
+        <div class="du-status" id="du-status-container" style="display:none;">
+          <div class="du-progress-bar-bg">
+            <div class="du-progress-bar-fill" id="du-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="du-status-text" id="du-status-text"></div>
+          <div class="du-status-subtext" id="du-status-subtext"></div>
+        </div>
+      </div>
+      <div class="du-footer" id="du-footer-actions">
+        <button class="du-btn du-btn-primary focusable" id="du-btn-update">Actualizar ahora</button>
+        <button class="du-btn du-btn-secondary focusable" id="du-btn-later">Más tarde</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Telegram -->
+  <div class="dialog-telegram-overlay" id="dialog-telegram" role="dialog" aria-modal="true" aria-labelledby="tg-title">
+    <div class="dialog-telegram-box">
+      <button class="tg-close focusable" id="tg-btn-x" type="button" aria-label="Cerrar aviso">&times;</button>
+      <div class="tg-qr">
+        <img src="images/telegram-qr.png" alt="Código QR del canal oficial">
+      </div>
+      <div class="tg-info">
+        <div class="tg-badge">CANAL OFICIAL</div>
+        <div class="tg-title" id="tg-title">XuperTV es 100% gratis</div>
+        <div class="tg-text">Versión migrada para Samsung Tizen (UN50MU6103) con servidor auxiliar LAN.</div>
+        <div class="tg-link">t.me/+9f4I_N2BqddkZGYx</div>
+        <div class="tg-actions">
+          <button class="tg-btn tg-btn-secondary focusable" id="tg-btn-close" type="button">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Donaciones -->
+  <div class="dialog-donaciones-overlay" id="dialog-donaciones" role="dialog" aria-modal="true" aria-labelledby="don-title">
+    <div class="don-box">
+      <button class="tg-close focusable" id="don-btn-x" type="button" aria-label="Cerrar aviso">&times;</button>
+      <div class="don-head">
+        <div class="don-badge">100% GRATIS</div>
+        <div class="don-title" id="don-title">Donaciones voluntarias</div>
+        <div class="don-text">XuperTV es libre y sin fines de lucro.</div>
+      </div>
+      <div class="don-cards">
+        <div class="don-card">
+          <div class="don-method"><span class="don-num">1</span>Binance</div>
+          <div class="don-qr"><img src="images/donations/binance-qr.png" alt="Binance"></div>
+          <div class="don-note">Escaneá desde la app de Binance</div>
+        </div>
+        <div class="don-card">
+          <div class="don-method"><span class="don-num">2</span>PayPal</div>
+          <div class="don-paypal">@cristiancogames</div>
+          <div class="don-note">Enviá tu aporte a este usuario de PayPal</div>
+        </div>
+        <div class="don-card">
+          <div class="don-method"><span class="don-num">3</span>Bre-B</div>
+          <div class="don-qr don-qr-tall"><img src="images/donations/breb-qr.png" alt="Bre-B"></div>
+          <div class="don-note">Escaneá desde la app de Bre-B</div>
+        </div>
+      </div>
+      <div class="don-actions">
+        <button class="tg-btn tg-btn-secondary focusable" id="don-btn-close" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Addons y Listas M3U -->
+  <div class="dialog-addons-overlay" id="dialog-addons">
+    <div class="dialog-addons-box">
+      <div class="da-header">
+        <div class="da-title">Addons y Listas de TV (M3U)</div>
+        <div class="da-subtitle">Extiende el catálogo de canales en vivo con listas IPTV externas</div>
+      </div>
+      <div class="da-body scrollable">
+        <div class="da-section-title" style="margin-top: 4px !important;">Agregar Lista Personalizada (URL M3U / M3U8)</div>
+        <div class="da-custom-row">
+          <input type="url" id="da-custom-url" class="da-input focusable" readonly autocomplete="off" spellcheck="false" placeholder="Presiona OK o 'Escribir URL' para tipear" />
+          <button class="da-btn da-btn-write focusable" id="da-btn-write-url">Escribir URL</button>
+          <button class="da-btn da-btn-add focusable" id="da-btn-add-custom">+ Agregar</button>
+        </div>
+        <div class="da-section-title">Listas Recomendadas (1-Clic para Instalar)</div>
+        <div class="da-presets" id="da-presets-list"></div>
+        <div class="da-section-title">Addons y Listas Instaladas</div>
+        <div class="da-installed" id="da-installed-list"></div>
+      </div>
+      <div class="da-footer">
+        <button class="da-exit-btn focusable" id="da-btn-exit">Cerrar / Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Teclado Virtual URL -->
+  <div class="dialog-addons-overlay dialog-url-kb-overlay" id="dialog-url-kb" style="z-index: 1500 !important;">
+    <div class="dialog-url-kb-box">
+      <div class="url-kb-header">
+        <div class="url-kb-title">Escribir URL de Lista M3U / Addon</div>
+        <div class="url-kb-subtitle">Navega con las flechas del control y pulsa OK para escribir la URL</div>
+      </div>
+      <div class="url-kb-preview-bar">
+        <div class="url-kb-input-wrap">
+          <input type="text" id="url-kb-input" class="url-kb-input" readonly placeholder="https://" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="url-kb-actions">
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-backspace" title="Borrar carácter">Borrar</button>
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-clear" title="Limpiar todo">Limpiar</button>
+          <button class="url-kb-act-btn url-kb-save-btn focusable" id="url-kb-btn-save">Listo</button>
+          <button class="url-kb-act-btn url-kb-cancel-btn focusable" id="url-kb-btn-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div class="url-kb-grid" id="url-kb-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal Samsung Tizen: Configuración del Servidor Auxiliar LAN (Tecla ROJA) -->
+  <div class="dialog-tizen-server-overlay" id="dialog-tizen-server" role="dialog" aria-modal="true" aria-labelledby="dts-title">
+    <div class="dts-box">
+      <div class="dts-badge">SERVIDOR AUXILIAR LAN</div>
+      <div class="dts-title" id="dts-title">Conexión con tu PC Windows</div>
+      <div class="dts-desc">Introduce la dirección IP local que muestra INICIAR-SERVIDOR-TIZEN.bat en tu PC (ejemplo: http://192.168.1.40:8910).</div>
+      <input type="url" id="dts-input" class="dts-input dts-focusable" placeholder="http://192.168.1.40:8910" autocomplete="off" spellcheck="false" />
+      <div class="dts-status" id="dts-status"></div>
+      <div class="dts-actions">
+        <button type="button" id="dts-btn-test" class="dts-btn dts-focusable">Probar</button>
+        <button type="button" id="dts-btn-save" class="dts-btn dts-btn-primary dts-focusable">Guardar y conectar</button>
+        <button type="button" id="dts-btn-close" class="dts-btn dts-focusable">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- APIs nativas de Samsung Tizen (ignorado en navegador de PC) -->
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<!-- Compatibilidad Samsung Tizen y capa AVPlay -->
+<script src="js/tizen-compat.js?v=3.1.174"></script>
+<script src="js/avplay-adapter.js?v=3.1.174"></script>
+<!-- Catálogo inicial y configuración del servidor LAN -->
+<script src="data/portal.js"></script>
+<script src="data/catalog.js"></script>
+<script src="config/api.js?v=3.1.174"></script>
+<script src="js/build-channel.js"></script>
+<script src="js/app.js?v=3.1.174"></script>
+</body>
+</html>

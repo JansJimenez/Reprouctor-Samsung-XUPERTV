@@ -1,0 +1,159 @@
+/* Estilos específicos para Samsung Tizen 3.0 (UN50MU6103) y capa AVPlay */
+
+#av-player {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* Cuando AVPlay está activo, el vídeo se dibuja debajo del WebView;
+   el fondo del documento y del reproductor debe ser transparente para verlo.
+   Especificidad superior a clean.css (#screen-player.is-active .player-stage)
+   para que el letterbox #000000 de webOS nunca tape la superficie AVPlay. */
+html.tizen-avplay-active,
+body.tizen-avplay-active,
+body.tizen-avplay-active #app,
+body.tizen-avplay-active #screen-player,
+body.tizen-avplay-active #screen-player.is-active,
+body.tizen-avplay-active #screen-player.is-mini,
+body.tizen-avplay-active #screen-player.is-active .player-stage,
+body.tizen-avplay-active #screen-player.is-mini .player-stage,
+body.tizen-avplay-active #screen-player.is-active .player-frame,
+body.tizen-avplay-active #screen-player.is-mini .player-frame,
+body.tizen-avplay-active .player-stage {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.tizen-avplay-active #av-player {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.tizen-avplay-active #player-video {
+  display: none !important;
+}
+
+/* Modal de configuración del servidor LAN (tecla ROJA) */
+.dialog-tizen-server-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  background: rgba(5, 8, 16, 0.88);
+  z-index: 1600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-tizen-server-overlay.is-open {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.dts-box {
+  width: 980px;
+  background: #121722;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 36px 42px;
+  color: #f3f6fc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.dts-badge {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.14);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.dts-title {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.dts-desc {
+  font-size: 22px;
+  color: #b7c2d6;
+  line-height: 1.4;
+  margin-bottom: 24px;
+}
+
+.dts-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 28px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: #0b0f17;
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.dts-input:focus,
+.dts-input.is-focused {
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.dts-status {
+  font-size: 22px;
+  min-height: 32px;
+  margin-bottom: 24px;
+  color: #93c5fd;
+}
+
+.dts-status.is-ok {
+  color: #4ade80;
+}
+
+.dts-status.is-err {
+  color: #f87171;
+}
+
+.dts-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: flex-end;
+  justify-content: flex-end;
+}
+
+.dts-btn {
+  font-size: 24px;
+  font-weight: 600;
+  padding: 14px 28px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: #1f2937;
+  color: #ffffff;
+  margin-left: 16px;
+  cursor: pointer;
+}
+
+.dts-btn-primary {
+  background: #2563eb;
+}
+
+.dts-btn.is-focused,
+.dts-btn:focus {
+  border-color: #ffffff;
+  -webkit-transform: scale(1.04);
+  transform: scale(1.04);
+}
