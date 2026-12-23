@@ -1,0 +1,129 @@
+name: Compilar y Publicar IPK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag existente a compilar y publicar (ej. v3.1.148)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolver tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]' | sed 's/^V/v/')"
+          case "$TAG" in
+            [0-9]*) TAG="v$TAG" ;;
+          esac
+          if [ -z "$TAG" ]; then
+            echo "No se pudo determinar el tag." >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout del tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Si algo falla aquí no se compila ni se publica nada.
+      - name: Comprobar pruebas, reglas y compatibilidad
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if [ ! -f tools/check-release.js ]; then
+            echo "::warning::$TAG es anterior a las comprobaciones automáticas."
+            exit 0
+          fi
+          node tools/check-release.js "$TAG"
+
+      - name: Restaurar y verificar FFmpeg
+        run: |
+          set -euo pipefail
+          ARCHIVE="tools/vendor/ffmpeg-7.0.2-armhf-static.tar.xz"
+          DEST="webos/services/com.webosflux.xuptertv.fidelity.service/ffmpeg"
+          echo "7d41f558cb1f3395b313f8ceabed78b3731c79a0962abf405ebb5cd393e93991  $ARCHIVE" | sha256sum -c -
+          TMP="$(mktemp -d)"
+          tar -xJf "$ARCHIVE" -C "$TMP" "ffmpeg-7.0.2-armhf-static/ffmpeg"
+          cp "$TMP/ffmpeg-7.0.2-armhf-static/ffmpeg" "$DEST"
+          rm -rf "$TMP"
+          chmod 755 "$DEST"
+          echo "0afba4a11110e6e402053e0fc14c33a7eb207d7a588688ae87dba471a0f06c71  $DEST" | sha256sum -c -
+
+      - name: Empaquetar IPK y normalizar permisos
+        id: build
+        run: |
+          set -euo pipefail
+          APP="webos/fidelity"
+          SVC="webos/services/com.webosflux.xuptertv.fidelity.service"
+          VER="$(node -p "require('./webos/fidelity/appinfo.json').version")"
+          BUILT="$(date -u +%Y-%m-%d)"
+          cat > "$APP/js/build-channel.js" <<EOF
+          /* Marca de agua de distribución generada por GitHub Actions. */
+          window.__XUPER_BUILD = { channel: "oficial", built: "$BUILT" };
+          EOF
+          mkdir -p dist
+          npx --yes --package=@webos-tools/cli ares-package "$APP" "$SVC" -o dist -e shots -e '*.md'
+          IPK="dist/com.webosflux.xuptertv.fidelity_${VER}_all.ipk"
+          python3 tools/fix_ipk_modes.py "$IPK"
+          python3 -c "
+          import io, sys, tarfile
+          sys.path.insert(0, 'tools')
+          import fix_ipk_modes
+          entries = dict(fix_ipk_modes.read_ar(open('$IPK', 'rb').read()))
+          data_key = [k for k in entries if k.startswith('data.tar')][0]
+          tf = tarfile.open(fileobj=io.BytesIO(entries[data_key]), mode='r:gz')
+          hits = [m for m in tf.getmembers() if m.name.endswith('/ffmpeg')]
+          assert hits and (hits[0].mode & 0o777) == 0o755, f'ffmpeg mode invalid: {hits}'
+          print('ffmpeg verified 0755:', hits[0].name, hits[0].size)
+          "
+          SHA="$(sha256sum "$IPK" | awk '{print $1}')"
+          echo "ipk=$IPK" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "IPK built: $IPK (sha256: $SHA)"
+
+      - name: Subir IPK y publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          IPK: ${{ steps.build.outputs.ipk }}
+          VER: ${{ steps.build.outputs.version }}
+          SHA: ${{ steps.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          NOTES="$(node -e "const v=require('./version.json'); console.log(v.changelog || ('XuperTV ' + process.env.TAG));")"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPK" --clobber
+            gh release edit "$TAG" --draft=false
+            echo "Uploaded IPK and published existing release $TAG (sha256: $SHA)"
+          else
+            gh release create "$TAG" "$IPK" \
+              --title "XuperTV $TAG" \
+              --notes "$NOTES"
+            echo "Created and published release $TAG (sha256: $SHA)"
+          fi

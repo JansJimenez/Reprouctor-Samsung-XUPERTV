@@ -1,0 +1,164 @@
+name: seeds-health
+
+# Vigilante del pool de semillas.
+# Mide cuántas semillas siguen vivas en la rama `seeds`; si el pool se está
+# vaciando dispara el acuñado y, si no logra recuperarse, abre (o actualiza) un
+# issue para que la alerta llegue sola en lugar de descubrirse cuando la app
+# falla en un país bloqueado.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: seeds-health
+  cancel-in-progress: false
+
+env:
+  REFILL_BELOW: "80"
+  CRITICAL_BELOW: "30"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Codigo de la app
+        uses: actions/checkout@v4
+
+      - name: Medir salud del pool
+        id: health
+        run: |
+          node tools/seed-health.js --json --github-output > health.txt || true
+          cat health.txt
+          {
+            echo "### Salud del pool"
+            echo '```'
+            node tools/seed-health.js || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Decidir y avisar
+        uses: actions/github-script@v7
+        env:
+          LIVE: ${{ steps.health.outputs.live }}
+          TOTAL: ${{ steps.health.outputs.url_count }}
+          EXPIRED: ${{ steps.health.outputs.expired }}
+          POOL_AGE: ${{ steps.health.outputs.pool_age_minutes }}
+          HEALTH_ERROR: ${{ steps.health.outputs.error }}
+          REFILL_BELOW: ${{ env.REFILL_BELOW }}
+          CRITICAL_BELOW: ${{ env.CRITICAL_BELOW }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const live = Number(process.env.LIVE || 0);
+            const total = Number(process.env.TOTAL || 0);
+            const expired = Number(process.env.EXPIRED || 0);
+            const poolAge = process.env.POOL_AGE || '?';
+            const healthError = (process.env.HEALTH_ERROR || '').trim();
+            const refillBelow = Number(process.env.REFILL_BELOW || 80);
+            const criticalBelow = Number(process.env.CRITICAL_BELOW || 30);
+
+            const LOW_TITLE = 'Semillas: pool por debajo del umbral';
+            const ERR_TITLE = 'Semillas: no se pudo leer el pool publicado';
+
+            async function findOpen(title) {
+              const issues = await github.rest.issues.listForRepo({
+                owner, repo, state: 'open', per_page: 100,
+              });
+              return issues.data.find((i) => i.title === title) || null;
+            }
+
+            async function closeIfOpen(title) {
+              const issue = await findOpen(title);
+              if (!issue) return;
+              await github.rest.issues.update({
+                owner, repo, issue_number: issue.number, state: 'closed',
+              });
+              core.info(`issue cerrado: #${issue.number}`);
+            }
+
+            async function upsert(title, body) {
+              const issue = await findOpen(title);
+              if (issue) {
+                await github.rest.issues.update({
+                  owner, repo, issue_number: issue.number, body,
+                });
+                core.info(`issue actualizado: #${issue.number}`);
+                return issue.number;
+              }
+              const created = await github.rest.issues.create({
+                owner, repo, title, body,
+              });
+              core.info(`issue creado: #${created.data.number}`);
+              return created.data.number;
+            }
+
+            if (healthError) {
+              await upsert(ERR_TITLE, [
+                'El watchdog no pudo leer el pool publicado.',
+                '',
+                '```',
+                healthError,
+                '```',
+                '',
+                `_Actualizado: ${new Date().toISOString()}_`,
+              ].join('\n'));
+              return;
+            }
+
+            await closeIfOpen(ERR_TITLE);
+
+            if (live >= refillBelow) {
+              core.info(`pool sano: ${live} vivas (umbral ${refillBelow})`);
+              await closeIfOpen(LOW_TITLE);
+              return;
+            }
+
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id: 'seeds.yml', per_page: 10,
+            });
+            const active = runs.data.workflow_runs.some((r) =>
+              ['in_progress', 'queued', 'waiting', 'requested', 'pending'].includes(r.status)
+            );
+
+            let dispatched = false;
+            if (!active) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner, repo, workflow_id: 'seeds.yml', ref: 'main',
+              });
+              dispatched = true;
+              core.info('acuñado disparado por el watchdog');
+            } else {
+              core.info('ya hay un acuñado en curso; no se dispara otro');
+            }
+
+            /* Cualquier nivel por debajo del umbral mantiene el issue abierto y
+               con números frescos, aunque no sea crítico ni se haya disparado
+               un acuñado ahora mismo. */
+            await upsert(LOW_TITLE, [
+              `Semillas vivas: **${live}** de ${total} (vencidas: ${expired}).`,
+              `Pool publicado hace **${poolAge} min**.`,
+              '',
+              dispatched
+                ? 'Se disparó el workflow `seeds` para reponer el pool.'
+                : active
+                  ? 'Ya hay un acuñado en curso.'
+                  : 'No se pudo disparar el acuñado.',
+              '',
+              live <= criticalBelow
+                ? 'Nivel crítico: si esto sigue así, la app se queda sin semillas en los países bloqueados.'
+                : 'Nivel bajo: todavía hay semillas, pero el margen se está agotando.',
+              '',
+              'Si el aviso se repite, la causa más probable es el bloqueo regional',
+              'del portal: el runner no logra una IP que el portal acepte.',
+              '',
+              `_Actualizado: ${new Date().toISOString()}_`,
+            ].join('\n'));

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XuperTV UI regression preview</title>
+  <link rel="stylesheet" href="../webos/fidelity/css/style.css">
+  <link rel="stylesheet" href="../webos/fidelity/css/ui-refresh.css">
+  <link rel="stylesheet" href="../webos/fidelity/css/clean.css">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #08090b; }
+    #app { position: relative; width: 1920px; height: 1080px; transform: scale(.6666667); transform-origin: top left; overflow: hidden; background: #121318; }
+    .preview-area { position: absolute; left: 80px; top: 150px; width: 1740px; height: 800px; padding: 32px; box-sizing: border-box; color: #fff; }
+    .preview-heading { font-size: 34px; font-weight: 900; margin-bottom: 24px; }
+    .preview-row { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; }
+    .preview-modal { position: absolute; left: 80px; top: 300px; width: 700px; height: 480px; padding: 24px; background: #1b1e24; border: 2px solid rgba(255,255,255,.2); }
+    .preview-small { position: absolute; left: -10000px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="is-small-ui">
+    <div class="home-tabs">
+      <div class="tabs-brand">
+        <div class="tabs-mark"></div>
+        <div class="tabs-brand-text"><span class="tabs-word">XUPER PORT WEBOS</span><span class="tabs-tag">Por CristiancoDEV</span></div>
+      </div>
+    </div>
+    <main class="preview-area">
+      <div class="preview-heading">Vista de verificación UI · escala 720p</div>
+      <div class="preview-row">
+        <button class="dps-btn is-focused">Modo Fluido</button>
+        <button class="psv-btn is-focused">Modo Fluido</button>
+        <span class="settings-desc">Reproducción · selección de modo</span>
+      </div>
+      <div class="preview-row">
+        <span class="tabs-word">Texto de navegación</span>
+        <span class="tabs-tag">Texto secundario</span>
+        <button class="psv-range-btn">Temporada 1</button>
+        <button class="psv-all-episodes-btn">Todos los capítulos</button>
+      </div>
+      <section class="preview-modal">
+        <div class="pe-col-label">Temporada 1</div>
+        <div class="pe-ep">
+          <div class="pe-thumb"></div>
+          <div class="pe-info">
+            <div class="pe-name">El capítulo de prueba</div>
+            <div class="pe-meta">Capítulo 1 · 42 min</div>
+            <div class="pe-desc">Texto de descripción de muestra para comprobar el tamaño y el ajuste dentro de la fila.</div>
+          </div>
+        </div>
+        <button class="psv-ep-btn">
+          <span class="psv-ep-num-wrap"><span class="psv-ep-prefix">EP</span><span class="psv-ep-num">01</span></span>
+          <span class="psv-ep-status-tag">Viendo</span>
+          <span class="psv-ep-title">El capítulo de prueba</span>
+        </button>
+        <div class="pe-hint">OK · Reproducir　　BACK · Volver</div>
+      </section>
+    </main>
+    <div id="catalog-feedback" class="catalog-feedback is-visible" role="status" aria-live="polite" aria-busy="true">
+      <div class="catalog-feedback-mark is-loading" aria-hidden="true"></div>
+      <div class="catalog-feedback-copy">
+        <div class="catalog-feedback-title">Cargando catálogo…</div>
+        <div class="catalog-feedback-detail">Estamos conectando con el catálogo. Puede tardar más de lo esperado.</div>
+      </div>
+      <button class="catalog-feedback-retry is-focused" type="button">Reintentar</button>
+    </div>
+  </div>
+</body>
+</html>

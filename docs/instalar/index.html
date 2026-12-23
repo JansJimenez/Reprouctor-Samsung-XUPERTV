@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar XuperTV en tu LG — guía paso a paso</title>
+<style>
+  :root {
+    --red: #c91923;
+    --red-dark: #9c1219;
+    --ink: #12161c;
+    --ink-soft: #4a5462;
+    --line: #e3e6ea;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ok: #1f7a44;
+    --warn: #a05a00;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--red-dark); }
+
+  /* ------------------------------------------------------------- cabecera */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .topbar-inner {
+    max-width: 1040px; margin: 0 auto; padding: 10px 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { font-weight: 800; letter-spacing: .5px; color: var(--red); white-space: nowrap; }
+  .brand small { display: block; font-weight: 500; letter-spacing: 0; color: var(--ink-soft); font-size: 12px; }
+  .steps-nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .steps-nav::-webkit-scrollbar { display: none; }
+  .steps-nav a {
+    font-size: 13px; text-decoration: none; color: var(--ink-soft);
+    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--line); background: #fff;
+  }
+  .steps-nav a:hover { color: var(--ink); border-color: #c9ced6; }
+  .steps-nav a.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .present-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .present-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .progress { height: 3px; background: transparent; }
+  .progress > i { display: block; height: 3px; width: 0; background: var(--red); transition: width .15s linear; }
+
+  /* ----------------------------------------------------------------- hero */
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px 90px; }
+  .hero { padding: 58px 0 30px; }
+  .kicker {
+    display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: var(--red); margin-bottom: 10px;
+  }
+  h1 { font-size: 50px; line-height: 1.1; margin: 0 0 16px; letter-spacing: -1px; }
+  .lede { font-size: 21px; color: var(--ink-soft); max-width: 720px; margin: 0 0 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+  .chip {
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 15px; font-size: 14px; color: var(--ink-soft);
+  }
+  .chip b { color: var(--ink); }
+
+  /* --------------------------------------------------------------- bloques */
+  section { margin: 46px 0; }
+  .step-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 18px; }
+  .step-num {
+    flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%;
+    background: var(--red); color: #fff; font-weight: 800; font-size: 24px;
+    display: flex; align-items: center; justify-content: center; margin-top: 4px;
+  }
+  h2 { font-size: 32px; line-height: 1.2; margin: 0; letter-spacing: -.4px; }
+  h2 + .sub { margin: 6px 0 0; color: var(--ink-soft); font-size: 17px; }
+  h3 { font-size: 20px; margin: 28px 0 10px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px 28px; box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  ol.big, ul.big { padding-left: 24px; margin: 0; }
+  ol.big li, ul.big li { margin: 12px 0; }
+  ol.big li::marker { color: var(--red); font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .note, .alert, .tip {
+    border-radius: 12px; padding: 16px 18px 16px 52px; position: relative;
+    font-size: 16px; margin: 20px 0;
+  }
+  .note { background: #eef2f7; color: #22303f; }
+  .tip { background: #eaf6ee; color: #14532d; }
+  .alert { background: #fdf0ef; color: #7a1218; }
+  .note::before, .tip::before, .alert::before {
+    position: absolute; left: 18px; top: 14px; font-size: 18px;
+  }
+  .note::before { content: "i"; font-weight: 800; color: #2b5b8c; }
+  .tip::before { content: "✓"; color: var(--ok); font-weight: 800; }
+  .alert::before { content: "!"; font-weight: 800; color: var(--red); }
+  .note b, .tip b, .alert b { font-weight: 700; }
+
+  code, .mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    background: #eef1f5; padding: 2px 7px; border-radius: 6px; font-size: .92em;
+  }
+
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px dashed var(--line);
+  }
+  .checklist li:last-child { border-bottom: 0; }
+  .checklist .box {
+    flex: 0 0 auto; width: 22px; height: 22px; border: 2px solid #c9ced6;
+    border-radius: 6px; margin-top: 2px;
+  }
+  .checklist b { display: block; }
+  .checklist span { color: var(--ink-soft); font-size: 15px; }
+
+  /* -------------------------------------------------------------- capturas */
+  figure { margin: 24px 0 0; }
+  figure img {
+    width: 100%; display: block; border-radius: 12px;
+    border: 1px solid var(--line); background: #000;
+  }
+  figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 8px; }
+
+  /* ------------------------------------------------------------- maquetas */
+  .mock { background: #0d1017; border-radius: 14px; padding: 22px; border: 1px solid #1d2431; }
+  .mock .mock-title { color: #8d97a6; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 12px; }
+
+  /* Televisor */
+  .tv {
+    background: #15181f; border-radius: 12px; padding: 12px 12px 10px;
+    border: 1px solid #262c38;
+  }
+  .tv-screen {
+    background: linear-gradient(160deg, #1b2230, #0d1219 70%);
+    border-radius: 6px; padding: 26px 30px; min-height: 250px;
+    color: #e8ecf3; position: relative; overflow: hidden;
+  }
+  .tv-screen::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 80% at 20% 0%, rgba(201,25,35,.16), transparent 60%);
+    pointer-events: none;
+  }
+  .dm-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .dm-sub { font-size: 13px; color: #93a0b4; margin-bottom: 20px; }
+  .dm-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; border-radius: 8px; background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.07); margin-bottom: 9px; font-size: 15px;
+  }
+  .dm-row .k { color: #93a0b4; font-size: 13px; }
+  .dm-row .v { font-family: ui-monospace, Consolas, monospace; font-size: 17px; letter-spacing: 1px; }
+  .dm-row.hl { background: rgba(201,25,35,.16); border-color: rgba(201,25,35,.5); }
+  .tv-stand { width: 120px; height: 6px; background: #2a3140; border-radius: 0 0 6px 6px; margin: 8px auto 0; }
+
+  /* Consola */
+  .console {
+    background: #0b0f16; border: 1px solid #1e2634; border-radius: 10px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13.5px;
+    line-height: 1.75; padding: 16px 18px; color: #cfd6e2; overflow-x: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .console .r { color: #ff5f6a; }
+  .console .g { color: #6ee7a0; }
+  .console .y { color: #ffd166; }
+  .console .d { color: #7d8899; }
+  .console .w { color: #ffffff; }
+
+  /* Esquema de red */
+  .net { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 10px 0; }
+  .net .node {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 18px; text-align: center; min-width: 120px;
+  }
+  .net .node b { display: block; font-size: 15px; }
+  .net .node span { font-size: 12px; color: var(--ink-soft); }
+  .net .node .ico { font-size: 26px; line-height: 1.1; display: block; }
+  .net .link { flex: 1; min-width: 60px; height: 2px; background: repeating-linear-gradient(90deg, #c9ced6 0 8px, transparent 8px 14px); position: relative; }
+  .net .link::after {
+    content: "WiFi"; position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--ink-soft); letter-spacing: 1px;
+  }
+
+  /* Tabla de errores */
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-soft); }
+  td:first-child { font-family: ui-monospace, Consolas, monospace; font-size: 14px; color: #7a1218; width: 34%; }
+
+  details {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 4px 20px; margin: 14px 0;
+  }
+  details summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+
+  footer {
+    margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line);
+    color: var(--ink-soft); font-size: 14px;
+  }
+
+  /* --------------------------------------------------------- presentación */
+  body.present { overflow: hidden; background: #0b0d12; }
+  body.present .topbar, body.present .hero, body.present footer { display: none; }
+  body.present .wrap { max-width: none; padding: 0; }
+  body.present section {
+    display: none; position: fixed; inset: 0; margin: 0;
+    padding: 6vh 8vw 12vh; overflow-y: auto; background: var(--bg);
+  }
+  body.present section.slide-on { display: block; }
+  body.present h2 { font-size: 46px; }
+  body.present .step-num { width: 68px; height: 68px; font-size: 30px; }
+  body.present .card { border: 0; box-shadow: none; background: transparent; padding: 0; }
+  body.present .present-hint {
+    position: fixed; bottom: 16px; right: 20px; z-index: 30;
+    font-size: 12px; color: #4a5462; letter-spacing: .4px;
+    background: rgba(255,255,255,.94); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 16px;
+    box-shadow: 0 2px 10px rgba(16,24,40,.10);
+  }
+
+  @media (max-width: 820px) {
+    h1 { font-size: 36px; }
+    h2 { font-size: 26px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 8px 14px; gap: 10px; }
+    .steps-nav { display: none; }
+    body { font-size: 17px; }
+  }
+
+  @media print {
+    .topbar, .present-btn, .progress { display: none !important; }
+    body { background: #fff; font-size: 12pt; }
+    .wrap { max-width: none; padding: 0; }
+    section { page-break-inside: avoid; margin: 18pt 0; }
+    .card { border: 0; padding: 0; box-shadow: none; }
+    .mock { background: #f2f4f7; }
+    .console { background: #f2f4f7; color: #12161c; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">XuperTV <small>para LG webOS</small></div>
+    <nav class="steps-nav" id="nav">
+      <a href="#p1">1 · Modo Desarrollador</a>
+      <a href="#p2">2 · Preparar el PC</a>
+      <a href="#p3">3 · Instalar</a>
+      <a href="#p4">4 · Abrir la app</a>
+      <a href="#p5">5 · Si algo falla</a>
+      <a href="#p6">6 · Actualizar</a>
+    </nav>
+    <button class="present-btn" id="present">▶ Modo presentación</button>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Guía de instalación</div>
+    <h1>Instalar XuperTV<br>en tu televisor LG</h1>
+    <p class="lede">
+      No hace falta saber informática: son <b>6 pasos</b> y unos <b>15 minutos</b>.
+      Al final tendrás la app funcionando en tu TV, con su icono en el menú de inicio.
+    </p>
+    <div class="chips">
+      <span class="chip"><b>TV</b> LG con webOS 4 o superior</span>
+      <span class="chip"><b>PC</b> Windows 10 u 11</span>
+      <span class="chip"><b>Red</b> la misma WiFi</span>
+      <span class="chip"><b>Tiempo</b> ~15 min</span>
+    </div>
+
+    <div class="note">
+      <b>Antes de empezar:</b> necesitas la carpeta que te han pasado, con dos cosas dentro:
+      <code>INSTALAR-XUPERTV.bat</code> y el archivo <code>.ipk</code> (el paquete de la app).
+      Si te han pasado un ZIP, primero extráelo.
+    </div>
+  </header>
+
+  <!-- ============================================================ PASO 1 -->
+  <section id="p1">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <h2>Activar el Modo Desarrollador en la TV</h2>
+        <p class="sub">Es un interruptor oficial de LG. Se tarda 5 minutos y la TV se reinicia una vez.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <ol class="big">
+        <li>En la TV, abre <b>LG Content Store</b> (la tienda de aplicaciones).</li>
+        <li>Busca <b>“Developer Mode”</b>, instálala y ábrela.</li>
+        <li>Inicia sesión con una cuenta LG. Si no tienes, créala ahí mismo: es gratis.</li>
+        <li>Activa el interruptor <b>Developer Mode</b> y acepta. La TV <b>se reiniciará</b>.</li>
+        <li>Cuando vuelva a encenderse, abre otra vez <b>Developer Mode</b>.</li>
+        <li>En esa pantalla verás dos datos. <b>Apunta los dos</b>:
+          <ul class="big" style="margin-top:8px">
+            <li><b>La dirección IP</b> — algo como <code>192.168.1.50</code></li>
+            <li><b>La clave</b> — una clave corta, normalmente de 6 caracteres</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="mock" style="margin-top:26px">
+        <div class="mock-title">Así se ve la app en la TV (ilustración)</div>
+        <div class="tv">
+          <div class="tv-screen">
+            <div class="dm-title">Developer Mode</div>
+            <div class="dm-sub">Sesión activa · LG webOS</div>
+            <div class="dm-row"><span class="k">Dirección IP</span><span class="v">192.168.1.50</span></div>
+            <div class="dm-row hl"><span class="k">Clave (passphrase)</span><span class="v">K7M2QP</span></div>
+            <div class="dm-row"><span class="k">Tiempo restante</span><span class="v">49 h 58 min</span></div>
+          </div>
+        </div>
+        <div class="tv-stand"></div>
+      </div>
+
+      <div class="alert">
+        <b>El Modo Desarrollador caduca a las 50 horas.</b>
+        Si un día el instalador dice que la clave no es correcta, casi siempre es esto:
+        vuelve a abrir la app <b>Developer Mode</b> en la TV y renueva la sesión. La IP puede cambiar.
+      </div>
+
+      <div class="tip">
+        <b>Truco:</b> si puedes, deja la TV conectada por cable al router. La instalación va más rápido
+        y no se corta si el WiFi está flojo.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PASO 2 -->
+  <section id="p2">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <h2>Preparar el ordenador</h2>
+        <p class="sub">Windows 10 y 11 ya traen todo lo necesario. No hay que instalar programas.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <ol class="big">
+        <li>Si te han pasado un archivo <b>.zip</b>, haz clic derecho sobre él →
+          <b>Extraer todo…</b> y elige una carpeta (por ejemplo, el Escritorio).</li>
+        <li>Abre la carpeta extraída. Dentro tienen que estar estos archivos:
+          <ul class="big" style="margin-top:8px">
+            <li><code>INSTALAR-XUPERTV.bat</code> — el instalador</li>
+            <li><code>instalar-tv.ps1</code> — su ayudante</li>
+            <li><code>com.webosflux.xuptertv.fidelity_…_all.ipk</code> — la aplicación</li>
+          </ul>
+        </li>
+        <li>Conecta el ordenador a <b>la misma red WiFi</b> que la televisión.</li>
+      </ol>
+
+      <div class="net">
+        <div class="node"><span class="ico">📺</span><b>Televisor LG</b><span>webOS 4+</span></div>
+        <div class="link"></div>
+        <div class="node"><span class="ico">📶</span><b>Router</b><span>la misma red</span></div>
+        <div class="link"></div>
+        <div class="node"><span class="ico">💻</span><b>Tu PC</b><span>Windows 10/11</span></div>
+      </div>
+
+      <div class="alert">
+        <b>No ejecutes el instalador desde dentro del ZIP.</b>
+        Si lo abres sin extraer, no encontrará el archivo <code>.ipk</code> y no funcionará.
+      </div>
+
+      <div class="note">
+        <b>¿Y si uso Mac o Linux?</b> Esta guía cubre Windows. En Mac o Linux se puede hacer con
+        la herramienta oficial <code>ares-cli</code>; pide ayuda a quien te pasó la app o mira
+        el documento técnico del proyecto.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PASO 3 -->
+  <section id="p3">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <h2>Ejecutar el instalador</h2>
+        <p class="sub">Un doble clic. Solo tienes que responder tres preguntas.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <ol class="big">
+        <li>Haz <b>doble clic</b> en <code>INSTALAR-XUPERTV.bat</code>.
+          Se abre una ventana azul.</li>
+        <li>Escribe la <b>IP</b> que apuntaste en el paso 1 y pulsa <b>Enter</b>.
+          <br><span style="color:var(--ink-soft);font-size:16px">¿No la sabes, o te dice que la TV no responde?
+          Escribe <b>B</b> y Enter: el instalador busca el televisor en tu red y te lo propone.</span></li>
+        <li>Cuando pregunte el tipo de TV, escribe <b>1</b> y pulsa <b>Enter</b>
+          (la opción 2 es solo para televisores modificados).</li>
+        <li>Ahora pedirá la <b>clave de la TV</b>. Escríbela: <b>no se ve nada mientras escribes</b>.
+          Pulsa <b>Enter</b>. El instalador la comprueba con la TV antes de copiar nada; si está mal,
+          te deja escribirla otra vez (hasta 3 intentos).
+          <br><span style="color:var(--ink-soft);font-size:16px">Si tu TV tiene <b>KEY SERVER</b> en ON,
+          verás además <code>La TV acepta la llave de seguridad (KEY SERVER, usuario prisoner)</code>.
+          Es correcto: el instalador usa la llave de la TV y tú no tienes que hacer nada más.</span></li>
+        <li>Espera. Verás puntos y mensajes. <b>No cierres la ventana.</b></li>
+      </ol>
+
+      <div class="mock" style="margin-top:26px">
+        <div class="mock-title">Lo que vas a ver en la ventana (ejemplo)</div>
+        <div class="console">
+<span class="r">   ==================================================================</span>
+<span class="w">      X u p e r T V   para   L G   w e b O S</span>
+<span class="d">      Instalador automatico - no hace falta saber informatica</span>
+<span class="r">   ==================================================================</span>
+
+<span class="d">  [1/6] Comprobando este ordenador</span>
+<span class="g">      OK   Cliente SSH disponible</span>
+
+<span class="d">  [2/6] Buscando el paquete de la aplicacion (.ipk)</span>
+<span class="g">      OK   com.webosflux.xuptertv.fidelity_3.1.109_all.ipk  (22,9 MB)</span>
+
+<span class="d">  [3/6] Datos del televisor</span>
+<span class="d">           La IP y la clave las muestra la app "Developer Mode" en la pantalla de la TV.</span>
+<span class="y">   IP del televisor [192.168.1.50]:</span> 192.168.1.50
+<span class="y">   Tipo de TV:  1) Modo Desarrollador (lo normal)   2) TV con root</span>
+<span class="y">   Elige 1 o 2 [1]:</span> 1
+
+<span class="d">  [4/6] Comprobando la conexion</span>
+<span class="g">      OK   El SSH de la TV escucha en el puerto 9922</span>
+<span class="g">      OK   El televisor responde</span>
+<span class="g">      OK   TV: 192.168.1.50:9922  usuario: se detecta al conectar</span>
+
+<span class="d">  [5/6] Copiando la aplicacion al televisor</span>
+<span class="d">           Escribe la clave que muestra la app "Developer Mode" en la TV.</span>
+<span class="d">           No se ve nada mientras escribes: es normal.</span>
+<span class="y">   Clave de la TV (no se ve al escribir):</span> <span class="d">(no se ve al escribir)</span>
+<span class="d">           Comprobando la clave con la TV...</span>
+<span class="g">      OK   La TV acepta la clave</span>
+<span class="g">      OK   Paquete copiado</span>
+
+<span class="d">  [6/6] Instalando en el televisor</span>
+<span class="d">           No cierres esta ventana. Puede tardar entre 30 segundos y 2 minutos.</span>
+<span class="d">           Version que se va a instalar: 3.1.109</span>
+
+<span class="d">   &gt;&gt; La TV esta instalando el paquete...</span>
+<span class="d">   .....</span>
+<span class="d">   &gt;&gt; Instalada la version 3.1.109</span>
+<span class="d">   &gt;&gt; ffmpeg en la TV: -rwxr-xr-x</span>
+<span class="d">   &gt;&gt; Abriendo XuperTV en el televisor...</span>
+
+<span class="g">   LISTO. XuperTV esta instalada en tu televisor.</span>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>Si Windows muestra un aviso azul</b> (“Windows protegió tu PC”) porque el archivo vino de
+        internet: pulsa <b>Más información</b> → <b>Ejecutar de todas formas</b>. Es un archivo de texto
+        que solo copia la app a tu televisor.
+      </div>
+
+      <div class="tip">
+        <b>¿Dice “el televisor no responde”?</b> Lo más normal es que la IP haya cambiado al reiniciar
+        la TV. Escribe <b>B</b> (o pulsa <b>2</b> en el menú que aparece) y el instalador busca el
+        televisor en tu red. También puedes volver a mirar la IP en la app <b>Developer Mode</b>.
+      </div>
+
+      <div class="alert">
+        <b>¿La ventana se cierra sola al instante?</b> Entonces estás ejecutándolo desde dentro del ZIP.
+        Extrae la carpeta (paso 2) y vuelve a intentarlo.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PASO 4 -->
+  <section id="p4">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div>
+        <h2>Abrir XuperTV en la TV</h2>
+        <p class="sub">El instalador la abre solo al terminar. Si no, se abre a mano en 5 segundos.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p>Cuando la ventana diga <b>“LISTO”</b>, mira la televisión: la app debería estar abriéndose.</p>
+      <p>Si no se abre:</p>
+      <ol class="big">
+        <li>Pulsa el botón <b>Inicio</b> del mando.</li>
+        <li>Busca el icono <b>XuperTV</b> en la barra de aplicaciones.</li>
+        <li>Si no aparece, apaga y enciende la TV y mira en <b>Mis aplicaciones</b>.</li>
+      </ol>
+
+      <figure>
+        <img src="../screenshots/home.jpg" alt="Pantalla de inicio de XuperTV con el catálogo real">
+        <figcaption>Así se ve XuperTV en la televisión: inicio con el catálogo real del portal.</figcaption>
+      </figure>
+
+      <div class="tip">
+        <b>Primera vez:</b> deja que cargue 10–20 segundos. La app pinta el catálogo guardado y luego
+        lo actualiza desde el portal.
+      </div>
+
+      <div class="note">
+        <b>¿Se ve entrecortado una película?</b> Abre el panel del reproductor y activa
+        <b>Modo fluido: Sí</b>. Ese ajuste se guarda por título, así que no afecta a las demás.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PASO 5 -->
+  <section id="p5">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div>
+        <h2>Si algo falla</h2>
+        <p class="sub">Busca el mensaje exacto que te salió en la ventana.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <tr><th>Mensaje</th><th>Qué significa y qué hacer</th></tr>
+        <tr>
+          <td>No consigo hablar con el televisor</td>
+          <td>La TV está apagada, en otra red, o la IP no es esa (suele cambiar al reiniciar).
+            <b>Lo más rápido: escribe <code>B</code></b> en el instalador y lo busca solo en tu red.
+            Si no aparece, comprueba que el PC y la TV están en la <b>misma WiFi</b>, y copia la IP otra vez
+            desde la app Developer Mode. Ojo con las redes de invitados y con el “aislamiento de clientes” del router.</td>
+        </tr>
+        <tr>
+          <td>La contraseña no es correcta…</td>
+          <td>La clave cambió o el Modo Desarrollador caducó. Abre <b>Developer Mode</b> en la TV, mira la
+            clave nueva y repite. Recuerda: la clave no se ve mientras escribes.</td>
+        </tr>
+        <tr>
+          <td>No encuentro ningún archivo .ipk</td>
+          <td>El <code>.ipk</code> tiene que estar en la <b>misma carpeta</b> que el instalador. Extrae el ZIP
+            completo antes de ejecutar.</td>
+        </tr>
+        <tr>
+          <td>Windows no tiene el cliente SSH</td>
+          <td>Falta una pieza de Windows. Ve a <b>Configuración → Aplicaciones → Características opcionales</b>
+            y añade <b>Cliente OpenSSH</b>. Reinicia y repite.</td>
+        </tr>
+        <tr>
+          <td>La instalación no terminó bien</td>
+          <td>Reinicia la TV, renueva el Modo Desarrollador y vuelve a ejecutar el instalador.
+            Si sigue igual, haz una <b>foto a la ventana</b> y pásasela a quien te dio el archivo.</td>
+        </tr>
+        <tr>
+          <td>Se instala, pero los canales no cargan</td>
+          <td>La TV necesita internet para hablar con el portal. Comprueba que la TV tiene red,
+            cierra la app desde el mando y vuelve a abrirla.</td>
+        </tr>
+        <tr>
+          <td>La TV se reinició y ya no conecta</td>
+          <td>El Modo Desarrollador se apaga al reiniciar en algunos modelos. Abre la app
+            <b>Developer Mode</b> y actívalo otra vez; la IP puede haber cambiado.</td>
+        </tr>
+        <tr>
+          <td>Bad configuration option: pubkeyacceptedalgorithms</td>
+          <td>Tu Windows trae una versión antigua del cliente SSH (pasa en Windows 10 20H2) y estabas
+            usando un instalador viejo. <b>La versión nueva ya se adapta sola</b>: extrae el ZIP completo
+            en una carpeta limpia, sin mezclar archivos de versiones anteriores, y vuelve a ejecutar
+            <code>INSTALAR-XUPERTV.bat</code>.</td>
+        </tr>
+        <tr>
+          <td>La imagen se sale de la pantalla (bordes cortados)</td>
+          <td>Primero revisa el ajuste de la TV: <b>Ajustes → Imagen → Relación de aspecto → Solo escaneo
+            (Just Scan)</b>. Si sigue igual, abre la app y entra en <b>Ajustes → Diagnóstico</b>: la última
+            línea muestra el tamaño de pantalla que la TV le dio a la app. Haz una foto de esa pantalla y
+            pásala: con ese dato se corrige la escala para tu modelo.</td>
+        </tr>
+      </table>
+
+      <div class="tip">
+        <b>Regla de oro:</b> el 90 % de los problemas son una de estas tres cosas —
+        <b>otra red</b>, <b>IP cambiada</b> o <b>clave caducada</b>. Revísalas en ese orden.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PASO 6 -->
+  <section id="p6">
+    <div class="step-head">
+      <div class="step-num">6</div>
+      <div>
+        <h2>Actualizar o desinstalar</h2>
+        <p class="sub">Cuando salga una versión nueva, el proceso es el mismo.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Actualizar</h3>
+        <ol class="big">
+          <li>Pon el nuevo <code>.ipk</code> en la carpeta del instalador.</li>
+          <li>Doble clic en <code>INSTALAR-XUPERTV.bat</code>.</li>
+          <li>Si hay varios <code>.ipk</code>, elige el número del más nuevo.</li>
+        </ol>
+        <p style="color:var(--ink-soft);font-size:15px;margin-bottom:0">
+          Se conservan tus ajustes, tu lista y el historial.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Desinstalar</h3>
+        <ol class="big">
+          <li>En la TV, ponte sobre el icono de <b>XuperTV</b>.</li>
+          <li>Mantén pulsado el botón <b>OK</b> del mando.</li>
+          <li>Elige <b>Eliminar</b> y confirma.</li>
+        </ol>
+        <p style="color:var(--ink-soft);font-size:15px;margin-bottom:0">
+          También puedes desactivar el Modo Desarrollador desde su app cuando ya no lo necesites.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3 style="margin-top:0">Preguntas rápidas</h3>
+
+      <details>
+        <summary>¿Esto es legal? ¿Es una app pirata?</summary>
+        <p>Es un proyecto <b>no oficial</b>, hecho por aficionados, que reconstruye la interfaz de la app
+        para que funcione en televisores LG. No incluye ni aloja películas ni canales: reproduce lo que
+        devuelve el servicio al que tú tengas acceso. No se salta DRM ni contraseñas.</p>
+      </details>
+
+      <details>
+        <summary>¿Se rompe la garantía o la TV?</summary>
+        <p>El Modo Desarrollador es una función oficial de LG y se puede desactivar cuando quieras.
+        Este instalador solo copia una aplicación, igual que la tienda. No modifica el sistema
+        del televisor.</p>
+      </details>
+
+      <details>
+        <summary>¿Por qué me pide la clave solo una vez?</summary>
+        <p>Porque el instalador la guarda en memoria y la reutiliza para las dos conexiones (copiar e
+        instalar). Antes se pedía dos veces; ahora se comprueba una sola vez, antes de subir nada, y así
+        no pierdes un minuto si la escribes mal.</p>
+      </details>
+
+      <details>
+        <summary>La app abre pero el vídeo no arranca (“código 4”)</summary>
+        <p>En algunos países (Chile, por ejemplo) la operadora bloquea el servicio por <b>DNS</b>:
+        el televisor recibe una dirección falsa y el vídeo no carga aunque internet funcione.</p>
+        <p>Entra en la app en <b>Ajustes → Diagnóstico</b>. La prueba se hace sola y muestra cada
+        dominio con su estado. Si aparece <b>DNS alterado</b>, es justo eso: la app ya conecta por el
+        DNS seguro y el vídeo debería abrir igualmente. Si aparece <b>Sin conexión</b> o
+        <b>DNS seguro bloqueado</b>, el problema es la red del televisor, no la app.</p>
+        <p>Este diagnóstico llegó con la versión <b>3.1.109</b>. Si en tu TV no aparece ese menú,
+        instala la versión actual.</p>
+        <p>Si el problema es <b>Modo Fluido</b> (imagen negra o “modo compatible”), en ese mismo
+        menú pulsa <b>Ver Modo Fluido</b>: muestra al instante si el relay está activo, si
+        <code>ffmpeg</code> es ejecutable en tu TV y las últimas líneas del registro. Toma una
+        foto de esa pantalla al reportar el problema.</p>
+      </details>
+
+      <details>
+        <summary>¿Funciona en otros televisores?</summary>
+        <p>En cualquier LG con <b>webOS 4 o superior</b> (2018 en adelante). En modelos más antiguos
+        (webOS 3) el motor del navegador es demasiado viejo y no funciona bien.</p>
+      </details>
+
+      <details>
+        <summary>Me sale “acceso denegado” al escribir la clave</summary>
+        <p>Suele ser la clave equivocada o una sesión caducada. Vuelve a la app Developer Mode:
+        si pone un tiempo restante bajo o “expirado”, renuévala.</p>
+        <p>Ojo con las letras: la clave distingue mayúsculas de minúsculas y no lleva espacios.
+        Cópiala tal cual aparece en la TV.</p>
+      </details>
+
+      <details>
+        <summary>Mi TV tiene “KEY SERVER” en ON, ¿cambia algo?</summary>
+        <p>No tienes que hacer nada distinto. Con esa opción activada la TV no acepta la clave como
+        contraseña: publica una <b>llave de seguridad</b> que el instalador descarga por su cuenta y
+        desbloquea con esa misma clave. Es el mismo mecanismo que usa la herramienta oficial de LG
+        (<code>ares-novacom --getkey</code>). El instalador prueba primero la contraseña y, si la TV la
+        rechaza, usa la llave automáticamente. Si ves
+        <code>La TV acepta la llave de seguridad (KEY SERVER, usuario prisoner)</code>, todo va bien.
+        Ese <code>usuario</code> lo detecta el instalador solo: unas TV usan <code>prisoner</code> y
+        otras <code>prisioner</code>, y no hay que escribir nada.</p>
+      </details>
+
+      <details>
+        <summary>¿Qué es eso del “puerto 9922”?</summary>
+        <p>Las televisiones LG tienen el acceso del modo desarrollador en el puerto <b>9922</b>, no en el
+        22 como un ordenador normal. El instalador prueba los dos y se queda con el que conteste, así que
+        no hay que hacer nada: solo verás un mensaje diciendo en cuál está.</p>
+      </details>
+
+      <details>
+        <summary>¿Por qué no me deja conectar aunque la TV tenga el modo activo?</summary>
+        <p>Comprueba que la TV y el PC están en la <b>misma red</b> y que en la app Developer Mode el
+        interruptor está en <b>ON</b> con tiempo restante. Si el instalador dice que el SSH no responde en
+        ningún puerto, reinicia la TV (apagándola del todo, no solo en espera) y vuelve a probar.</p>
+      </details>
+
+      <details>
+        <summary>Soy técnico y prefiero la línea de comandos</summary>
+        <p>El proyecto también incluye <code>ares-cli</code> y scripts de despliegue.
+        Mira <code>INSTRUCCIONES_INSTALACION.md</code> en el repositorio.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>XuperTV para LG webOS</b> — guía de instalación para usuarios.
+    Proyecto no oficial, sin relación con XuperTV ni con LG. No incluye contenido audiovisual.</p>
+    <p>Versión de la app: 3.1.109 · Si esta guía no coincide con lo que ves, pide la versión actualizada
+    a quien te pasó el archivo.</p>
+  </footer>
+</div>
+
+<div class="present-hint" style="display:none"></div>
+
+<script>
+(function () {
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.wrap > section'));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var bar = document.getElementById('bar');
+  var presentBtn = document.getElementById('present');
+  var hint = document.querySelector('.present-hint');
+  var presenting = false;
+  var slide = 0;
+
+  /* --- barra de progreso + resaltado del menú ------------------------- */
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    if (bar) { bar.style.width = Math.min(100, Math.max(0, pct)) + '%'; }
+
+    var current = -1;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= 140) { current = i; }
+    }
+    for (var j = 0; j < navLinks.length; j++) {
+      navLinks[j].classList.toggle('on', j === current);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* --- modo presentación (para grabar el vídeo) ----------------------- */
+  function showSlide(i) {
+    slide = Math.max(0, Math.min(sections.length - 1, i));
+    for (var k = 0; k < sections.length; k++) {
+      sections[k].classList.toggle('slide-on', k === slide);
+    }
+    if (hint) {
+      hint.style.display = 'block';
+      hint.textContent = 'Diapositiva ' + (slide + 1) + ' de ' + sections.length +
+        '   ·   ← → para cambiar   ·   Esc para salir';
+    }
+  }
+
+  function startPresent() {
+    presenting = true;
+    document.body.classList.add('present');
+    showSlide(0);
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    }
+  }
+
+  function stopPresent() {
+    presenting = false;
+    document.body.classList.remove('present');
+    for (var k = 0; k < sections.length; k++) { sections[k].classList.remove('slide-on'); }
+    if (hint) { hint.style.display = 'none'; }
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  if (presentBtn) {
+    presentBtn.addEventListener('click', function () {
+      if (presenting) { stopPresent(); } else { startPresent(); }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!presenting) { return; }
+    if (e.key === 'Escape') { stopPresent(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      showSlide(slide + 1); e.preventDefault();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      showSlide(slide - 1); e.preventDefault();
+    } else if (e.key === 'Home') { showSlide(0); e.preventDefault(); }
+    else if (e.key === 'End') { showSlide(sections.length - 1); e.preventDefault(); }
+  });
+
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && presenting) { stopPresent(); }
+  });
+})();
+</script>
+</body>
+</html>

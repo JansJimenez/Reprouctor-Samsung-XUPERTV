@@ -1,0 +1,116 @@
+name: seeds
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+    - cron: "47 * * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Semillas nuevas a acuñar"
+        required: false
+        default: "60"
+      ttl_hours:
+        description: "Vida declarada de cada semilla (horas)"
+        required: false
+        default: "16"
+      budget_ms:
+        description: "Presupuesto de acuñado por intento (ms)"
+        required: false
+        default: "600000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seeds
+  cancel-in-progress: false
+
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Codigo de la app
+        uses: actions/checkout@v4
+
+      - name: Pool actual (rama seeds)
+        uses: actions/checkout@v4
+        with:
+          ref: seeds
+          path: pool
+
+      - name: Conectar Cloudflare WARP (evita bloqueo de IP datacenter de Azure)
+        id: warp
+        uses: fscarmen/warp-on-actions@v1.4
+        with:
+          mode: wireguard
+          stack: dual
+        continue-on-error: true
+
+      - name: Verificar IP de salida
+        run: |
+          trace=$(curl -s --max-time 15 https://cloudflare.com/cdn-cgi/trace || true)
+          ip=$(echo "$trace" | awk -F= '/^ip=/{print $2}')
+          loc=$(echo "$trace" | awk -F= '/^loc=/{print $2}')
+          echo "IP de salida: ${ip:-?} (${loc:-?})"
+          {
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| IP de salida | ${ip:-?} |"
+            echo "| País de salida | ${loc:-?} |"
+            echo "| WARP | ${{ steps.warp.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aviso si WARP no arranco
+        if: steps.warp.outcome != 'success'
+        run: echo "::warning::WARP no se conectó (outcome=${{ steps.warp.outcome }}). El minteo intentará salir con la IP del runner y luego con proxies LatAm."
+
+      - name: Acunar semillas
+        env:
+          COUNT: ${{ inputs.count || '60' }}
+          TTL_HOURS: ${{ inputs.ttl_hours || '16' }}
+          BUDGET_MS: ${{ inputs.budget_ms || '600000' }}
+        run: |
+          set -u
+          run_mint() {
+            timeout --preserve-status --kill-after=20s 11m node tools/mint-seeds.js \
+              --count "$COUNT" \
+              --max 400 \
+              --ttl-hours "$TTL_HOURS" \
+              --budget-ms "$BUDGET_MS" \
+              --pool pool/seeds.json \
+              --out pool/seeds.json
+          }
+          if run_mint; then
+            echo "acuñado en el primer intento"
+          else
+            echo "::warning::Primer intento sin semillas nuevas (IP bloqueada por región); reintentando en 15 s."
+            sleep 15
+            run_mint || echo "::warning::Segundo intento tampoco acunó; el pool anterior queda intacto."
+          fi
+
+      - name: Salud del pool
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "### Pool publicado"
+            echo '```'
+            node tools/seed-health.js --file pool/seeds.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar pool
+        if: always()
+        working-directory: pool
+        run: |
+          git config user.name "xupertv-seeds"
+          git config user.email "seeds@users.noreply.github.com"
+          git add seeds.json
+          if git diff --cached --quiet; then
+            echo "sin cambios en el pool"
+            exit 0
+          fi
+          git commit -m "seeds: pool $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin HEAD:seeds

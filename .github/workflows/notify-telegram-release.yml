@@ -1,0 +1,105 @@
+name: Notificar Release en Telegram
+
+on:
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Compilar y Publicar IPK"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  notify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar aviso de nueva version a Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          EVENT_URL: ${{ github.event.release.html_url }}
+          EVENT_BODY: ${{ github.event.release.body }}
+        run: |
+          node -e '
+            const https = require("https");
+
+            const token = process.env.TELEGRAM_BOT_TOKEN;
+            const chatId = process.env.TELEGRAM_CHAT_ID;
+            if (!token || !chatId) {
+              console.error("Faltan secrets TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID");
+              process.exit(1);
+            }
+            if (!/^[1-9][0-9]*$/.test(process.env.TELEGRAM_THREAD_ID || "")) { console.error("Falta o es invalido TELEGRAM_THREAD_ID"); process.exit(1); }
+
+            function getLatestRelease(cb) {
+              if (process.env.EVENT_TAG) {
+                return cb({
+                  tag_name: process.env.EVENT_TAG,
+                  html_url: process.env.EVENT_URL,
+                  body: process.env.EVENT_BODY || ""
+                });
+              }
+              const req = https.request({
+                hostname: "api.github.com",
+                path: "/repos/" + process.env.REPO + "/releases/latest",
+                headers: {
+                  "User-Agent": "XuperTV-Release-Notifier",
+                  "Authorization": "Bearer " + process.env.GH_TOKEN,
+                  "Accept": "application/vnd.github+json"
+                }
+              }, res => {
+                let d = "";
+                res.on("data", c => d += c);
+                res.on("end", () => cb(JSON.parse(d || "{}")));
+              });
+              req.on("error", e => { console.error(e); process.exit(1); });
+              req.end();
+            }
+
+            getLatestRelease(rel => {
+              const tag = rel.tag_name || "nueva";
+              const url = rel.html_url || ("https://github.com/" + process.env.REPO + "/releases");
+              const notes = String(rel.body || "Mejoras y correcciones.").trim().slice(0, 2800);
+              const ipkAsset = (rel.assets || []).find(a => /\.ipk$/i.test(a.name || ""));
+              const dlLine = ipkAsset ? ("\n\n📦 Descarga directa IPK:\n" + ipkAsset.browser_download_url) : "";
+
+              const text =
+                "🚀 Nueva versión disponible: XuperTV " + tag + "\n\n" +
+                "🛠️ Qué trae / qué arregla:\n" + notes +
+                dlLine +
+                "\n\n🔗 Release en GitHub:\n" + url +
+                "\n\n💬 Si ves algún fallo, entrá a Diagnóstico → Enviar reporte y pasanos tu código RPT-XXXX.";
+
+              const payload = JSON.stringify({
+                chat_id: chatId,
+                message_thread_id: Number(process.env.TELEGRAM_THREAD_ID),
+                text,
+                disable_web_page_preview: true
+              });
+
+              function send(attempt) { let connected = false; const tg = https.request({
+                hostname: "api.telegram.org",
+                path: "/bot" + token + "/sendMessage",
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Content-Length": Buffer.byteLength(payload)
+                }
+              }, res => {
+                let out = "";
+                res.on("data", c => out += c);
+                res.on("end", () => {
+                  console.log("Telegram HTTP:", res.statusCode, out);
+                  if (res.statusCode < 200 || res.statusCode >= 300) process.exit(1);
+                });
+              });
+              tg.on("socket", s => s.once("secureConnect", () => { connected = true; }));
+              tg.on("error", e => { const transient = ["ETIMEDOUT", "ENETUNREACH", "EHOSTUNREACH", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN"].includes(e.code); if (!connected && transient && attempt < 4) { const delay = 5000 * 2 ** (attempt - 1); console.error("Fallo antes de TLS; reintento en " + delay / 1000 + "s:", e.code); setTimeout(() => send(attempt + 1), delay); } else { console.error(e); process.exit(1); } });
+              tg.write(payload);
+              tg.end(); } send(1);
+            });
+          '
